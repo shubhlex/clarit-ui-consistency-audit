@@ -1,7 +1,7 @@
 # Lexim Clarit - UI Consistency Audit (AI-agent briefing + decided points)
 
 > **If you are an AI coding agent, read this whole top section before touching anything.**
-> The 32 numbered points further down are the *decisions*. **Points get added and updated over time - check the change log in section I.** This section is the *context, scope, safety rules and method* for applying them.
+> The 35 numbered points further down are the *decisions*. **Points get added and updated over time - check the change log in section I.** This section is the *context, scope, safety rules and method* for applying them.
 > **Precedence:** if a numbered point contradicts or is vaguer than sections D and F below, **sections D and F win** (they hold the clarified, final interpretations). Point 24 is ON HOLD - do not implement it.
 
 ---
@@ -15,7 +15,7 @@ The team held a meeting, reviewed **every half-built and fully-built module**, a
 - There is **no single "golden module"**. CAPA is the reference for some things (header, filter bar, spacing), Complaints for others (table footer/pagination), "Advisory Notices, Field Actions and Recalls" (`fieldaction`) for others (tabs-as-routes, Records tab, audit-trail drawer), Audit & Inspection (`internalaudit`) for the approvers UI, and so on. See section C.
 - Modules are **not identical** (different purpose, different workflow stages, different roles). Apply the *look, structure and behaviour* of each decision, **not** one module's business logic. Where a point does not fit a module (e.g. no role-based approvals, so no "Needs Attention" content), adapt sensibly or skip and say so - never force it.
 - The screenshots in `media/` are the visual source of truth for each point. Open and look at them; do not rely on the text alone. File names map to point numbers (`3.png` -> point 3, `5_a/b/c.png` -> point 5, etc.).
-- **How current each module is (as of 2026-11-29):** points 1-32 are applied in **Deviation** and, since its 2026-11-29 pass on the `ncmr` branch (awaiting review), in **Nonconformance/NCMR** (24 on hold in both). Deviation is still the main working example. NCMR remains the reference only where this document names it (e.g. the dossier layout in point 27, the approver view in point 13). For anything in points 1-26, Deviation is a useful working example, but the reference map in section C and the rules in section F still decide.
+- **How current each module is (as of 2026-12-03):** points 1-32 are applied in **Deviation** and **Nonconformance/NCMR** (24 on hold in both). **Points 33-35 and the updates dated 2026-12-02** (change log, section I) are applied in **NCMR** (`ncmr` branch, merged by PR #127); Deviation's status for them is for its own session to record. Deviation is still the main working example. NCMR is the reference only where this document names it (e.g. the dossier layout in point 27, the approver view in point 13, the left record panel in point 34). For anything in points 1-26, Deviation is a useful working example, but the reference map in section C and the rules in section F still decide.
 
 ## B. Scope - whose modules, which branch
 
@@ -29,7 +29,7 @@ Paths are relative to `lexim-clarit/`. **Verify the file still exists and read i
 
 | Element (point) | Reference module | Where to look |
 |---|---|---|
-| Page header card, icon, hover/colour of buttons (1) | CAPA | `templates/capa/list.html`, `templates/capa/workspace.html` |
+| Page header card, icon, button size and hover (1) - **button colour is point 17** | CAPA | `templates/capa/list.html`, `templates/capa/workspace.html` |
 | Filter bar: search, filter, rows-per-page; spacing between tabs / filter bar / table (3) | CAPA | `templates/capa/list.html` - layout and spacing; **the dropdown look comes from point 23**, not from CAPA |
 | Table footer + pagination, no trailing blank space (5) | Complaints registry | `templates/complaints/list.html` |
 | Tabs as separate routes/templates (2) | Field Actions, Internal Audit, Deviation (already do this) | `templates/fieldaction/{registry,overview,attention,records,admin}.html` + `base_fieldaction.html`, `modules/fieldaction/urls.py`; `templates/deviation/*`; `templates/internalaudit/*` |
@@ -37,7 +37,7 @@ Paths are relative to `lexim-clarit/`. **Verify the file still exists and read i
 | Records tab as table + Year/Month/Status filters (9) | Field Actions | `templates/fieldaction/records.html` (see `media/9.png`) - for the table and filters only; **columns are decided by point 29** |
 | Approvers table + "Add an approver" (18) | Internal Audit (new inspection/audit form) | `templates/internalaudit/new.html`, `static/qmsui/css/audit_new.css` (see `media/18_a.png` - compact button; `18_b.png` shows the wrong full-width button) |
 | Audit Trail / Signatures right-side collapsible panel (19) | Field Actions | `templates/fieldaction/detail.html` (~line 1627, `toggleSidePanel`, `switchSideTab`) |
-| Info box: ID, Initiation Date (no time), Initiator (16) | CAPA workspace | `templates/capa/workspace.html` (see `media/16_a.png`; avoid the mistake in `16_b.png`) |
+| Info box: ID, Initiation Date (no time), Initiator (16) | CAPA workspace for the placement; NCMR for later steps | `templates/capa/workspace.html` (see `media/16_c.png`); NCMR `templates/nonconformance/workspace.html` (`.ncx-infobox`) |
 | Overview KPIs + charts (10) | No single reference - design per module | see point 10 |
 | Registry columns + Action (3-dot) menu (2) | Deviation for columns and menu items; **icons and the vertical ⋮ button as in section F** | `templates/deviation/registry.html`, `templates/deviation/_row_menu.html`; icons: see `media/2.png` |
 | Form look: white main card containing grey section cards (22) - **container/background only** | Adverse Events & Vigilance, Complaints | `templates/vigilance/workspace.html`, `static/qmsui/css/*vigilance*`, `templates/complaints/workspace.html` (see `media/22_a.png`, `22_b.png`) |
@@ -50,6 +50,9 @@ Paths are relative to `lexim-clarit/`. **Verify the file still exists and read i
 | Section headings in the workspace's left record panel (30) | The point itself (`media/30.png` shows the **current, too small** headings) | see section F |
 | Long titles in tables (31) | The point itself (`media/31.png` shows the **current, wrapping** titles) | see section F |
 | Status capsule colour (32) | The point itself (`media/32.png` shows the **current, coloured** capsules) | see section F |
+| Page background, cards, active step (33) | CAPA, Deviation | `media/33_b.png` (target) vs `33_a.png` (wrong) |
+| Left record panel (34) | NCMR | `templates/nonconformance/workspace.html` (`renderCaseRecord`, `renderAttachments`; see `media/34_c.png`) |
+| Line icons instead of emojis (35) | NCMR | inline SVG icons in `templates/nonconformance/workspace.html` |
 
 > Important: **CAPA is NOT the reference for tab names/URLs.** CAPA currently uses one page with `?tab=` and prefixed names ("CAPA Registry", "CAPA Records"). Point 2 is a decision that *CAPA itself will also change*; copy CAPA's visuals, not its tab naming/routing.
 
@@ -72,8 +75,8 @@ Paths are relative to `lexim-clarit/`. **Verify the file still exists and read i
 
 1. Read this README fully and **look at every image** in `media/`.
 2. Read `claude-stuff/notes/` for a note on the current module, and `DOCS/HANDOFF.md`.
-3. **Audit first, no edits:** for the current module, go through points 1-32 (24 is ON HOLD: just list it as "on hold") and produce a checklist: *already consistent / needs change / not applicable (why)*, with the file(s) involved. Show it to the user and get a go-ahead unless they said to proceed directly.
-4. Implement point by point (small, reviewable steps). After each point, re-check the pages you touched. **Recommended order:** point 22 first (form containers/backgrounds - points 16 and 25 depend on it), then 16 and 25, then the rest (1-15, 17-21, 23, 29-32), then the dossier points 27 and 28 together, and point 26 **last** (it includes the real-password backend step). Skip 24 (on hold).
+3. **Audit first, no edits:** for the current module, go through points 1-35 (24 is ON HOLD: just list it as "on hold") and produce a checklist: *already consistent / needs change / not applicable (why)*, with the file(s) involved. Show it to the user and get a go-ahead unless they said to proceed directly.
+4. Implement point by point (small, reviewable steps). After each point, re-check the pages you touched. **Recommended order:** point 22 first (form containers/backgrounds - points 16 and 25 depend on it), then 16 and 25, then the rest (1-15, 17-21, 23, 29-35), then the dossier points 27 and 28 together, and point 26 **last** (it includes the real-password backend step). Skip 24 (on hold).
 5. **Verify before claiming done** (from `lexim-clarit/`, Python 3.11 venv):
    - `python manage.py check` -> 0 issues
    - `python manage.py test tests.<relevant_test_module> --keepdb` -> all pass
@@ -85,29 +88,34 @@ Paths are relative to `lexim-clarit/`. **Verify the file still exists and read i
 
 These resolve small contradictions/gaps in the notes below so agents behave consistently. **If the user states a different decision, the user wins.** This section also overrides any contradictory or vague wording in the numbered points below.
 
-- **Canonical tabs and order** (point 2 lists four, point 9 adds Records): `Registry`, `Overview`, `Needs Attention`, `Records`, `Administration` - same as the Field Actions reference. Registry is the default landing tab. `Needs Attention` exists in **every** module (every user has tasks in whichever module they work in): it lists the records the logged-in user must act on (approve, review, sign, complete). If nothing is pending, show a friendly empty state - never hide the tab. Typical content (include only what the module has data for): records awaiting the logged-in user's action, records due within 7 days, overdue records, pending extension requests (skip this one if the module has no extension feature).
+- **Canonical tabs and order** (point 2 lists four, point 9 adds Records): `Registry`, `Overview`, `Needs Attention`, `Records`, `Administration` - same as the Field Actions reference. Registry is the default landing tab. `Needs Attention` exists in **every** module (every user has tasks in whichever module they work in): it lists the records the logged-in user must act on (approve, review, sign, complete). If nothing is pending, show a friendly empty state - never hide the tab.
+- **Needs Attention sections (2)**, in this order: **Assigned to Me** (records awaiting the logged-in user's action), **Due in 7 Days**, **Overdue**, **Pending Extension Requests**. Show only the sections the module has data for, and never add a field or feature just to fill one. All rows come from real records. The tab shows a **red count** when something is waiting. Working example for a module with one section: NCMR shows **Assigned to Me** only, because it stores no due date and has no extension request.
 - **Centering (4)**: page width/centering is set **per module** in that module's own wrapper/CSS (not in `base.html`), so fix it in the current module only: constrain the page content to a max-width container with `margin: 0 auto` (CAPA's content width is the model) so it stays centered when zoomed out. No shared-file edit is needed.
 - **Tab URLs**: each tab gets its own route and template, e.g. `/<module>/` (registry), `/<module>/overview/`, `/<module>/attention/`, `/<module>/records/`, `/<module>/admin/` (the pattern Deviation and Field Actions already use). Old `?tab=` links must redirect.
 - **Administration tab (11)**: keep the tab visible; clicking it shows an "under development until RBAC is complete" message (alert/modal) and does not navigate or load a page.
-- **Initiation page header (1, 12)**: same header card as the module page (icon + module title, no ISO/FDA line, no "?" icon, no one-line description). Right side shows only the contextual button(s), e.g. `Back to <Module>`, styled/hovering exactly like the CAPA header button. **"Save Progress" is not in the header** (point 12: only one save-draft button, at the bottom of the form).
+- **Initiation page header (1, 12)**: same header card as the module page (icon + module title, no ISO/FDA line, no "?" icon, no one-line description). Right side shows only the contextual button(s), e.g. `Back to <Module>`, **green like every button (point 17)**, with the size, shape and icon of the CAPA header button. **"Save Progress" is not in the header** (point 12: only one save-draft button, at the bottom of the form).
 - **Number/ID in tables (6)**: plain text, not a link, no underline, dark/black, same style as `media/6.png` (the CAPA number cell). Opening the record is done through the row Action menu -> "Open Workspace". Also update any helper text such as "Underlined numbers open the full record workspace" so it no longer claims numbers are clickable.
-- **Step progress bar (13)**: show only the step title (e.g. "Capture", "Containment"), no leading number, no "Stage/Phase N" text. Lock/state icons may stay. This is about the progress bar only; do not change the registry's "Stage" column text. **Approver view:** when the logged-in user is on a record **only as an approver**, hide the whole progress bar, both while their decision is pending and after it. People who fill in the record's steps still see it. This changes only what is displayed. Reference: Nonconformance/NCMR (`isUserPureApprover()`, `hidesProgressBar()` and `renderStepper()` in `templates/nonconformance/workspace.html`) - `hidesProgressBar()` also covers an admin who is on the record only as a selected approver, and changes only what is shown.
+- **Step progress bar (13)**: show only the step title (e.g. "Capture", "Containment"), no leading number, no "Stage/Phase N" text. Lock/state icons may stay; a locked step uses a **plain line lock icon, never an emoji** (point 35), and the active step is greenish (point 33). **Step headings have no numbers either**: the workspace step heading and the left record panel show only the title ("Capture the nonconformance", not "1. Capture the nonconformance"), with no number circle. Do not change the registry's "Stage" column text. **Approver view:** when the logged-in user is on a record **only as an approver**, hide the whole progress bar, both while their decision is pending and after it. People who fill in the record's steps still see it. This changes only what is displayed. Reference: Nonconformance/NCMR (`isUserPureApprover()`, `hidesProgressBar()` and `renderStepper()` in `templates/nonconformance/workspace.html`) - `hidesProgressBar()` also covers an admin who is on the record only as a selected approver, and changes only what is shown.
 - **ID format (8)**: `PREFIX-YYYY-NNNN` - prefix, year, then a **4-digit zero-padded sequence that counts up** and restarts each year (`NC-2026-0001`, `NC-2026-0002` ... `NC-2026-0077`; past 9999 it simply grows). 4 digits is the standard because CAPA (`CAPA-2026-0163`) and NCMR already use it; Field Actions currently uses 3 digits (`FA-2026-001`) but that is another developer's module. Only change a module whose *new* IDs don't follow this (hex suffixes, wrong padding, etc.). Note the generator is backend logic (the standard helper is `platform_apps.numbering.services.next_number(org_guid, "<PREFIX>-<YEAR>", width=4)`; NCMR numbers may come from a DB trigger/service) - changing it is a backend change, so propose it and get approval first. Never renumber existing records.
-- **Buttons (17)**: one consistent set - a secondary `Save Draft` (bottom only), a primary `Save & Continue` / next-step button, and a short `Submit` or `Complete` on the final step. Same size, radius, hover, disabled and **loading-spinner** behaviour everywhere; every async button must disable itself and show a spinner while its request is in flight to prevent double submits. **Keep labels short (1-3 words) and sizes uniform - no long wordy buttons.** If a button currently has long text that stretches it (e.g. "Submit for QA Manager Approval"), shorten the visible label to the action ("Submit") and move the extra detail into a tooltip/`title`/helper copy - without changing what the button does. Don't change the button's handler or endpoint.
+- **Buttons (17)**: one consistent set - `Save Draft` (bottom only), `Save & Continue` / next-step button, and a short `Submit` or `Complete` on the final step. **Every button is the primary green**, including Save Draft, header buttons (Create, Back, Workspace, Dossier, Audit Trail), dossier buttons, upload / add / download buttons and row action buttons such as "Open in Workspace". **Warning buttons keep their warning colour**: red for Cancel record, Reject and Remove (NCMR also keeps its orange Reopen). **No small buttons**: do not shrink a button because it sits in a table, card, tab or action-item list. Not covered: tabs, pagination, dropdown controls, the row ⋮ menu, close × icons and shared panels (e.g. Feedback). *Not decided:* the colour of a dialog's "Cancel" / "Dismiss" button (NCMR keeps it white) - ask the user. Same size, radius, hover, disabled and **loading-spinner** behaviour everywhere; every async button must disable itself and show a spinner while its request is in flight to prevent double submits. **Keep labels short (1-3 words) and sizes uniform - no long wordy buttons.** If a button currently has long text that stretches it (e.g. "Submit for QA Manager Approval"), shorten the visible label to the action ("Submit") and move the extra detail into a tooltip/`title`/helper copy - without changing what the button does. Don't change the button's handler or endpoint.
 - **Tooltips (15)**: move helper text under inputs into an `i`/`?` tooltip only where it genuinely helps; very short/obvious hints can simply be dropped; any text that is a *validation or error message* stays visible.
 - **Placeholders (14)**: remove only the literal `e.g.` prefix; keep the example (e.g. `e.g. Germany` -> `Germany`).
 - **Registry columns, Action menu, Overview, Needs Attention (2, 10)**: the standard Registry columns are Number, Title, Source, Current Stage, Owner, Days Open, Target Due, Status, Action (Deviation is the reference). Use each module's equivalent existing data for each column; if a module has no such data, show "—" or skip the column and report it - **never add model fields or backend logic just to fill a column**. Action menu = Open Workspace, View Dossier, View Audit Trail; only show an item if that page already exists for the module (don't build new pages without asking). Overview (10): KPI bar = Open, Closed, Due, Overdue, Average Closure Time; charts = Monthly Performance and Yearly Performance (+ optionally one status breakdown) - 2-3 charts max, computed from the module's real data, no hard-coded numbers.
 - **Point 21 scope**: "same margin/padding/font size/weight as CAPA" applies only to the elements covered by the other points (header, tabs, filter bar, table, buttons, forms). It is **not** a license to restyle the whole module.
-- **Forms (22) - container/background reference only**: copy only the *structure and colours*: a white main card containing grey-ish section cards with a heading each. **Do not** copy anything else from the Complaints/Vigilance screenshots: helper text under fields (point 15 still applies), regulatory/"Auto" badges, ISO/regulation lines under headings, or `e.g.` placeholders (point 14 still applies). Sections/fields are whatever the current module already has - only wrap/style them. This is the foundation for 16 and 25: the info box (16) must be visibly distinct from the page background (white or bordered card, not the same grey as the page).
+- **Forms (22) - container/background reference only**: copy only the *structure and colours*: a white main card containing grey-ish section cards with a heading each. **Do not** copy anything else from the Complaints/Vigilance screenshots: helper text under fields (point 15 still applies), regulatory/"Auto" badges, ISO/regulation lines under headings, or `e.g.` placeholders (point 14 still applies). Sections/fields are whatever the current module already has - only wrap/style them. This is the foundation for 16 and 25: the info box (16) must be clearly visible (see "Info box (16)" below).
+- **Info box (16)**: it sits **inside the white main card, under the first step's heading** - not as its own card above the workspace. Style: light grey panel with a thin border. On later steps it is **not** repeated on the right (task) side; it appears **once**, at the top of the first step's block in the left record panel (point 34). Date only, no time (CAPA's screenshot `16_c.png` shows a time - do not copy it).
 - **Dropdowns (23)**: restyle to the Field Actions look (see rule 12 in section D). Functionality must be unchanged. This covers **every dropdown in the module**: forms, dialogs, **and the filter bars and rows-per-page ("10 / page") dropdowns on every tab** - no default browser dropdown stays. **This replaces any earlier module-level decision to keep filter dropdowns native.** The open menu must not be cut off by the filter bar or table. Multi-select (24) is still on hold. Dropdowns that live in shared files follow rule 4 (ask first).
 - **Action menu (2)**: the row menu button is **three vertical dots (⋮)**. Every option has an icon in one matching style: Open Workspace (folder) and View Dossier (document) as in `media/2.png`, and a fitting icon in the same style for View Audit Trail. `2.png` shows only two options - **do not remove View Audit Trail** (the existing rule still applies: show only items whose page exists). Use inline/existing icons, no new library. Opening, closing, keyboard use and not being clipped by the table must keep working. A module may build this menu in more than one place (Deviation: `templates/deviation/_row_menu.html` **and** `DV.rowMenu` in `static/qmsui/js/deviation_common.js`) - update all of them.
 - **Section headings in the left record panel (30)**: in the workspace, at every stage, make the section headings of the read-only record on the left (e.g. "A. EVENT AND CONTAINMENT", "B. Impact and Risk (ISO 14971)") **larger and comfortable to read, but still a little smaller than the step heading** (e.g. "INTAKE"). Keep their colour. Field labels and values do not change size - if headings share a style with labels (Deviation's `docSections()` uses the same `k` class for both), give the headings their own style. Keep the "A.", "B." letters in the workspace; **in the dossier the letters are removed** (point 27, no numbering). The size change must not leak into the dossier, which follows point 27.
 - **Long titles in tables (31)**: applies to the **Title** column in **Registry, Needs Attention and Records**. A long title stays on one line and ends in "..."; hovering shows the full title. Cut by the available width (CSS), **not** a fixed character count, and do not shorten the data: search, sort and any export use the full title, and the workspace, dossier and print show it in full. **The table must look even: consistent column spacing, no large blank gaps between columns (including after the "...") and no leftover space at the table edge** (point 5). Only Title is shortened; it takes the width the other columns leave and shrinks first, so that Source, Stage, Owner etc. do not wrap when there is room. On narrow screens they may wrap, or the table may scroll sideways inside its card. The Action menu must not get clipped.
 - **Status capsules (32)**: **all status capsules in the module are neutral: grey background, black text** - in tables, cards, panels and anywhere else, for **every** status (Open, Closed, Draft, Overdue, Pending, Approved, Rejected, Completed, Cancelled, etc.). One single neutral style, no red/green/yellow/blue. Change colour only: the status words, capsule shape, status values, filters and logic stay (keep class names that scripts rely on). Things that are not status capsules (buttons, required `*`, error messages, banners, charts, KPI numbers, selected multi-select values) are not covered by this point. **Point 27 is unchanged:** the dossier has no colour and shows statuses as plain black text without a capsule shape.
-- **Outdated parts of older screenshots**: where a screenshot added for one point shows something a later point changed, **the later point wins**: default browser dropdown lists (`3.png`, `9.png`) -> point 23; coloured status capsules (`4.png`, `5_b.png`, `5_c.png`, `9.png`) -> point 32; linked record numbers (`5_a.png`, `5_b.png`, `5_c.png`, `29.png`) -> point 6; horizontal "⋯" menu buttons (e.g. `32.png`) -> vertical ⋮ (point 2). Everything else those screenshots show for their own point still applies.
+- **Outdated parts of older screenshots**: where a screenshot added for one point shows something a later point changed, **the later point wins**: default browser dropdown lists (`3.png`, `9.png`) -> point 23; coloured status capsules (`4.png`, `5_b.png`, `5_c.png`, `9.png`) -> point 32; linked record numbers (`5_a.png`, `5_b.png`, `5_c.png`, `29.png`) -> point 6; horizontal "⋯" menu buttons (e.g. `32.png`) -> vertical ⋮ (point 2); white or dark-blue buttons -> green (point 17); an info box outside the main card -> point 16; numbered step headings -> points 13 and 34; emoji icons -> point 35. Everything else those screenshots show for their own point still applies.
+- **Page background and cards (33)**: grey page, white cards, in **every** system theme. A module must not force white backgrounds (or any other override) under `prefers-color-scheme: dark` - that was the cause of NCMR's all-white page. Check the screens in both light and dark system modes.
+- **Left record panel (34)**: one card "<Module> Record" with the record number, and two tabs: **Completed steps** and **Attachments**. One block per completed step, headed by the title only (no numbers, no number circle; heading size per point 30). Files are listed on the Attachments tab with a line icon and a green Download button with a real download icon. Change the look only: all content already shown there must still be shown.
+- **Icons, not emojis (35)**: every emoji used as an icon (lock, hourglass, warning, document, folder, paperclip, download) becomes a line icon in the module's own markup. Plain text symbols (✓, arrows) are not emojis. Emojis typed by users in their data are left alone.
 - **Multi-select (24) - ON HOLD**: the team has not decided the multi-select UI yet. **Do not implement, and leave existing checkbox groups untouched.** (Known instance: Deviation "Markets where the product was distributed"; NCMR has none.)
 - **Comments & Attachments (25)**: target = `media/25_a.png` (Vigilance), same block as NCMR's `25_b.png` but without point 22 applied. After point 22 is done, compare the block with Vigilance's real CSS and fix any remaining difference (e.g. the "No files attached yet." text colour/size/weight, heading weight) by matching Vigilance's values. Point 22 alone only fixes container/background colours. **No Post button:** the block has no separate Post / Add comment button. Typed comments and chosen files are saved with `Save Draft`, the `Save & Continue` / `Submit` button, or the signature. What gets recorded (author, time, step, audit entry) stays as it is.
-- **Approval / Review screen (26)**: stays **inside the existing workspace window** (no new page/route). Layout: record summary (read-only) on the left, Review Decision card on the right. The Audit Trail / Signatures right-side collapsible panel (point 19) is unchanged. Review card: Decision (Approve / Reject), Review Comments / Justification, 21 CFR Part 11 e-signature box (Email ID read-only + real account Password + confirm checkbox). **Asterisks:** Decision, Email, Password and the confirm checkbox keep their red `*` (always required); the Comments/Justification field shows the red `*` and is mandatory **only when Reject is selected**, optional (no `*`) when Approve. A rejection reason is mandatory on reject. **Button label:** "Sign & Confirm Approval" when Approve is selected, "Sign & Reject" when Reject is selected (changes with the Decision dropdown). Signing must use the user's real login password (point 26 backend exception in section D rule 2). Comments & Attachments appear at the bottom of every stage, **with one exception: the person making a review or approval decision. For them the Review Decision card is the only place to type or attach, so do not also show a Comments & Attachments box on that screen. Comments and files already saved show read-only with the record.** Use existing fields; if a stage has no storage for them, ask before adding any.
+- **Approval / Review screen (26)**: stays **inside the existing workspace window** (no new page/route). Layout: record summary (read-only) on the left, Review Decision card on the right. The Audit Trail / Signatures right-side collapsible panel (point 19) is unchanged. Review card: Decision (Approve / Reject), Review Comments / Justification, 21 CFR Part 11 e-signature box (Email ID read-only + real account Password + confirm checkbox). **The confirm checkbox sentence is the same everywhere a signature is asked for** (review card, cancel dialog, any sign pop-up with a checkbox): "I confirm that this electronic signature is the legally binding equivalent of my handwritten signature." **Asterisks:** Decision, Email, Password and the confirm checkbox keep their red `*` (always required); the Comments/Justification field shows the red `*` and is mandatory **only when Reject is selected**, optional (no `*`) when Approve. A rejection reason is mandatory on reject. **Button label:** "Sign & Confirm Approval" when Approve is selected, "Sign & Reject" when Reject is selected (changes with the Decision dropdown). Signing must use the user's real login password (point 26 backend exception in section D rule 2). Comments & Attachments appear at the bottom of every stage, **with one exception: the person making a review or approval decision. For them the Review Decision card is the only place to type or attach, so do not also show a Comments & Attachments box on that screen. Comments and files already saved show read-only with the record.** Use existing fields; if a stage has no storage for them, ask before adding any.
 - **No initials as a signature (26, 27):** typing initials never counts as signing; signing uses the real account password. Accordingly, **the "Account Initials" column is dropped from the dossier's signature table** (it is visible in NCMR's `27_c.png` - do not copy it, and NCMR removed it in its 2026-11-29 pass, together with its real-password step). This changes the display only: stored signature data, including any initials already saved, is never edited or deleted. Removing the column does **not** by itself make a module's signing real.
 - **Dossier layout (27):** the whole dossier page follows NCMR's layout: the buttons at the top (Back to Workspace, Print / Save PDF, Edit in Workspace); the white sheet; the title block (top line, "... Dossier: <NUMBER>", record title, generated time, lifecycle state, divider); section headings with dividers; label-and-value rows; long text in grey boxes; tables with grey header rows; and NCMR's font sizes and weights. **Layout only:** each module keeps its own sections and fields; which buttons appear follows the module's existing permissions and record locks (never enable editing just because NCMR shows the button); dates stay readable (do not copy raw values like `07:50:25.034922+00:00`). **No section numbers or letters:** remove the leading "1.", "2." (and sub-section letters such as "A.", "B.") from headings only - numbers inside data (record numbers, stage names such as "Stage 3 · Evaluation", text the user typed) stay.
 - **Dossier colours (27):** everything on the white sheet is black text, including lifecycle state, quantities, decisions, cancellation rows, category labels/chips (plain text) and links. **It must still look good and be easy to scan:** use font weight and size, spacing, dividers, borders and light grey backgrounds (table headers, long-text boxes) for hierarchy. File names stay clickable and are **black and underlined** so they look clickable. The buttons above the sheet keep their normal colours.
@@ -154,11 +162,14 @@ These resolve small contradictions/gaps in the notes below so agents behave cons
 | 30 Larger section headings in left record panel | ☐ | ☐ | ☐ |
 | 31 Long titles shortened, even table | ☐ | ☐ | ☐ |
 | 32 Neutral status capsules | ☐ | ☐ | ☐ |
+| 33 Grey page, white cards, greenish active step | ☐ | ☐ | ☐ |
+| 34 Left record panel (two tabs, no numbers) | ☐ | ☐ | ☐ |
+| 35 Line icons instead of emojis | ☐ | ☐ | ☐ |
 
 ## H. Copy-paste prompt (use in any module/branch)
 
 ```text
-Read DOCS/CONSISTENCY/README.md completely (sections A-I and all 32 points; point 24 is on hold) and look at every image in DOCS/CONSISTENCY/media/. Then make the module I'm currently working in (<MODULE NAME>, on the current git branch) UI-consistent with the decided points.
+Read DOCS/CONSISTENCY/README.md completely (sections A-I and all 35 points; point 24 is on hold) and look at every image in DOCS/CONSISTENCY/media/. Then make the module I'm currently working in (<MODULE NAME>, on the current git branch) UI-consistent with the decided points.
 
 Rules: follow section D strictly. Change only what the points require, do not break or alter anything that already works (workflows, e-signatures, audit logs, permissions, URLs, data), do not edit shared files (base.html, partials, shared CSS/JS) or other modules without asking me, and never touch the 4 Cognito bypass files.
 
@@ -170,7 +181,7 @@ Step 1: do NOT edit yet - give me the audit checklist for this module (per point
 **Shorter prompt for a module that already had a consistency pass** (fill in the module and the point numbers that are new or changed):
 
 ```text
-Re-read DOCS/CONSISTENCY/README.md completely from disk, even if you read it before (all of sections A-I, plus all 32 points; do not rely on memory), and look at the images for points <NEW OR CHANGED POINTS>. A point listed here that was UPDATED since the last pass is not "already consistent" just because it was applied before. This module (<MODULE NAME>, on the current git branch) already had a consistency pass. Also read its note in claude-stuff/notes/. Now bring it up to date for points <NEW OR CHANGED POINTS>, and for any rule in section F that was added or changed since that pass.
+Re-read DOCS/CONSISTENCY/README.md completely from disk, even if you read it before (all of sections A-I, plus all 35 points; do not rely on memory), and look at the images for points <NEW OR CHANGED POINTS>. A point listed here that was UPDATED since the last pass is not "already consistent" just because it was applied before. This module (<MODULE NAME>, on the current git branch) already had a consistency pass. Also read its note in claude-stuff/notes/. Now bring it up to date for points <NEW OR CHANGED POINTS>, and for any rule in section F that was added or changed since that pass.
 
 Rules: follow section D strictly. Do not redo or restyle anything that is already consistent. Do not break anything that already works (workflows, e-signatures, audit logs, permissions, URLs, data, printing, other screens that share the same code), do not edit shared files or other modules without asking me, and never touch the 4 Cognito bypass files.
 
@@ -183,6 +194,7 @@ Step 1: do NOT edit yet - give me the audit checklist for those points and rules
 
 | Date | New points | Updated points and rules |
 |---|---|---|
+| 2026-12-03 | 33 (grey page and white cards), 34 (left record panel), 35 (line icons, not emojis) | From the 2026-12-02 findings, as applied in NCMR. **1/17**: all buttons green and one size, warnings keep their colour. **2**: Needs Attention sections and red count. **13**: no numbers in step headings; plain lock icon. **16**: info box inside the main card. **26**: one e-signature checkbox sentence |
 | 2026-11-29 | - | No decision changed. Status wording only: NCMR now has points 1-32 applied (24 on hold) on its `ncmr` branch (sections A, D2(a), F and the notes under points 27 and 28) |
 | 2026-11-28 | - | **27/28**: the dossier shows saved comment text in a **Comments** section before the last two sections, with no repeated file list there (files are in the attachments table); the workspace is unchanged |
 | 2026-11-28 | 30 (larger section headings), 31 (long titles shortened), 32 (neutral status capsules) | **2**: Action menu icons, vertical ⋮ button. **23**: new dropdown look also for filter bars and rows-per-page. **27**: sub-section letters ("A.", "B.") also removed in the dossier |
@@ -205,6 +217,8 @@ Step 1: do NOT edit yet - give me the audit checklist for those points and rules
 - let me repeat- In the header, when we start or initiate the form, the header section should be the same as what I described for the main page of the modules; only the icon on the left-side heading and the button should work exactly how they do when we hover (Capa). We don't want the iso fda text etc. as i mentioned above, no question mark icon, no single-line description. Save progress, buttons back to Capa, or the back button color hover should be consistent.
 
 > **Clarification (final):** on the initiation page the header shows only the module icon + title and a **Back** button (no "Save Progress" there). Saving a draft is done by one `Save Draft` button at the **bottom** of the form (point 12).
+
+> **Update 2026-12-02:** the header buttons are **green** (point 17). The rest of this point is unchanged.
 
 ![Media for point 1](media/1.png)
 
@@ -237,6 +251,8 @@ Step 1: do NOT edit yet - give me the audit checklist for those points and rules
     - View Audit Trail
 
 > **Clarification:** the menu button is **three vertical dots (⋮)**. Keep all three options, each with an icon (the screenshot shows only two). Details in section F, "Action menu (2)".
+
+> **Update 2026-12-02 (Needs Attention):** the sections are **Assigned to Me, Due in 7 Days, Overdue, Pending Extension Requests**; show only those the module has data for; show a red count on the tab. Details in section F, "Needs Attention sections (2)".
 
 ![Media for point 2 (The Action menu option icons)](media/2.png)
 
@@ -331,6 +347,10 @@ The graphs should automatically update based on the module's data.
 
 > **Approver view (details in section F, "Step progress bar (13)"):** a user who is on a record only as an approver does not see the progress bar at all, before or after deciding.
 
+> **Update 2026-12-02:** step **headings** have no numbers either (workspace and left record panel), and a locked step shows a plain line lock icon, not an emoji.
+
+![Media for point 13 - lock icon: A is wrong, B is right](media/13_b.png)
+
 <hr/>
 
 14. In the placeholders, remove the “e.g.” Let the example be there, but remove these "e.g." letters:
@@ -357,6 +377,10 @@ The graphs should automatically update based on the module's data.
 
 - This point (16) is connected to the point 22 so you will have better context once you read that as well.
 
+> **Update 2026-12-02:** the box goes **inside the main card**, under the first step's heading, as a light grey panel with a thin border. Later steps show it once, at the top of the first step's block in the left record panel. Details in section F, "Info box (16)".
+
+![Media for point 16 - the box inside the main card (CAPA); ignore the time](media/16_c.png)
+
 
 
 <hr/>
@@ -364,6 +388,11 @@ The graphs should automatically update based on the module's data.
 17. Buttons for the next step should be the same for all the steps, and all the modules should have the same set of buttons (final set: `Save Draft`, `Save & Continue`, and `Submit`/`Complete` on the last step - see section F) - basically these next and all buttons should be consistent across all modules. A Complete or Submit button that is it what is required keep it short and simple, there is no need to make a large button with text in it - so make sure everything should be consistent the hover effects the loader and all.
 
 - make sure every button should have a loading spinner effect, so that we could stop unnecessary repetitive clicks.
+
+> **Update 2026-12-02:** **all buttons are green** (warnings stay red) and **one size** - no small buttons anywhere. Details in section F, "Buttons (17)".
+
+![Media for point 17 - wrong: smaller Approve / Reject buttons](media/17_a.png)
+![Media for point 17 - wrong: white and dark-blue buttons; Save & Continue shows the right green](media/17_b.png)
 
 <hr/>
 
@@ -465,6 +494,10 @@ See focus on the colors and all how good it is loooking like theres the MAIN box
 > - Initials never count as a signature, so the dossier signature table has **no "Account Initials" column** (display only; stored data is untouched). See points 27-28 and section F.
 > - **One place to type on a review screen:** for the person deciding, only the Review Decision card takes comments and files. "At the bottom of every stage" does **not** mean a second Comments & Attachments box under it. Comments and files already saved show read-only with the record.
 
+> **Update 2026-12-02:** every e-signature confirm checkbox uses exactly: "I confirm that this electronic signature is the legally binding equivalent of my handwritten signature."
+
+![Media for point 26 - the checkbox sentence](media/26_b.png)
+
 <hr/>
 
 27. Regarding the Dossier: The Dossier section/page should be like it is in NCMR (take NCMR for reference of layout and all everything), BUT with some little changes: that are:
@@ -524,5 +557,28 @@ See focus on the colors and all how good it is loooking like theres the MAIN box
 > **Clarification (screenshot = current state):** **all** status capsules in the module, in tables and everywhere else, become grey with black text. Point 27 is unchanged: the dossier stays without colour, with statuses as plain black text. Details in section F.
 
 ![Media for point 32](media/32.png)
+
+<hr/>
+
+33. Page background and cards: the main page background is a little **grey**, and the cards on it are **white** - the same in every module. The active step in the progress bar is **greenish**. (NCMR looked all white; Deviation and CAPA are correct.)
+
+> **Rule:** this must hold in light **and** dark system themes - do not force white backgrounds for dark mode.
+
+![Media for point 33 - wrong: all white](media/33_a.png)
+![Media for point 33 - right: grey page, white cards, greenish active step](media/33_b.png)
+
+<hr/>
+
+34. Left record panel in the workspace (the read-only record of completed steps): keep it like NCMR - the record title and number, two tabs **Completed steps** and **Attachments**, one block per step with the heading only (**no numbers**), and a real download icon in the Attachments tab instead of an emoji. CAPA uses the same kind of left section.
+
+> **Clarification:** `34_a.png` and `34_b.png` show NCMR **before** the fix (numbers written twice, emoji icons); `34_c.png` is the target. Change the look only - everything shown there before must still be shown.
+
+![Media for point 34 - wrong: numbers in the circle and in the heading](media/34_a.png)
+![Media for point 34 - wrong: emoji icons on the Attachments tab](media/34_b.png)
+![Media for point 34 - right: NCMR after the fix](media/34_c.png)
+
+<hr/>
+
+35. Icons: wherever an **emoji** is used as an icon (for example the lock, hourglass, warning sign, document, folder, paperclip or download arrow), replace it with a proper line icon.
 
 <hr/>
